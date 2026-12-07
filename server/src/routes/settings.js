@@ -6,6 +6,8 @@ const {
   setPaymentDetails,
   getSocialLinks,
   setSocialLinks,
+  getContactDetails,
+  setContactDetails,
 } = require('../settings');
 const { logAction } = require('../auditLog');
 
@@ -72,6 +74,40 @@ router.put('/social', auth, requireRole('admin'), async (req, res) => {
   } catch (err) {
     console.error('Update social settings error:', err.message);
     res.status(500).json({ error: 'Помилка збереження соцмереж' });
+  }
+});
+
+router.get('/contacts', async (req, res) => {
+  try {
+    const contacts = await getContactDetails();
+    res.json(contacts);
+  } catch (err) {
+    console.error('Get contact settings error:', err.message);
+    res.status(500).json({ error: 'Помилка завантаження контактів' });
+  }
+});
+
+router.put('/contacts', auth, requireRole('admin'), async (req, res) => {
+  try {
+    const { address, phone, email } = req.body;
+
+    if (!address || String(address).trim().length < 5) {
+      return res.status(400).json({ error: 'Вкажіть адресу' });
+    }
+    if (!phone || String(phone).replace(/\D/g, '').length < 10) {
+      return res.status(400).json({ error: 'Вкажіть телефон' });
+    }
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return res.status(400).json({ error: 'Вкажіть коректний email' });
+    }
+
+    const contacts = await setContactDetails({ address, phone, email: cleanEmail });
+    logAction(req, 'update', 'settings', null, `контакти: ${contacts.phone}, ${contacts.email}`);
+    res.json(contacts);
+  } catch (err) {
+    console.error('Update contact settings error:', err.message);
+    res.status(500).json({ error: 'Помилка збереження контактів' });
   }
 });
 

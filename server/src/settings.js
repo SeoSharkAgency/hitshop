@@ -12,6 +12,12 @@ const SOCIAL_KEYS = {
   facebook: 'social_facebook',
 };
 
+const CONTACT_KEYS = {
+  address: 'contact_address',
+  phone: 'contact_phone',
+  email: 'contact_email',
+};
+
 function paymentDefaults() {
   return {
     recipient: process.env.PAYMENT_RECIPIENT || 'ГО ФК ХІТ',
@@ -25,6 +31,14 @@ function socialDefaults() {
     instagram: 'https://www.instagram.com/fc.xit.kyiv',
     telegram: 'https://t.me/fchitkyivchannel',
     facebook: 'https://www.facebook.com/share/g/1HvKB9AP2R/',
+  };
+}
+
+function contactDefaults() {
+  return {
+    address: 'Київ, вул. Митрополита Андрея Шептицького, 22-Б',
+    phone: '+38 (044) 517 60 68',
+    email: 'fc.hit.kyiv@ukr.net',
   };
 }
 
@@ -51,6 +65,10 @@ async function getPaymentDetails() {
 
 async function getSocialLinks() {
   return getByKeys(SOCIAL_KEYS, socialDefaults(), { allowEmpty: true });
+}
+
+async function getContactDetails() {
+  return getByKeys(CONTACT_KEYS, contactDefaults());
 }
 
 async function setPaymentDetails({ recipient, iban, edrpou }) {
@@ -88,9 +106,25 @@ async function setSocialLinks({ instagram, telegram, facebook }) {
   return getSocialLinks();
 }
 
+async function setContactDetails({ address, phone, email }) {
+  const updates = {
+    [CONTACT_KEYS.address]: String(address || '').trim().slice(0, 300),
+    [CONTACT_KEYS.phone]: String(phone || '').trim().slice(0, 40),
+    [CONTACT_KEYS.email]: String(email || '').trim().toLowerCase().slice(0, 120),
+  };
+
+  for (const [key, value] of Object.entries(updates)) {
+    await Setting.upsert({ key, value });
+  }
+
+  return getContactDetails();
+}
+
 module.exports = {
   getPaymentDetails,
   setPaymentDetails,
   getSocialLinks,
   setSocialLinks,
+  getContactDetails,
+  setContactDetails,
 };

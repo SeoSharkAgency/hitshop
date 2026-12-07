@@ -2,8 +2,14 @@ import { Link } from 'react-router-dom';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 import SocialLinks from './SocialLinks';
 
+function phoneHref(phone) {
+  const digits = String(phone || '').replace(/[^\d+]/g, '');
+  return digits ? `tel:${digits}` : undefined;
+}
+
 export default function Footer() {
-  const { social } = useSiteSettings();
+  const { social, contacts } = useSiteSettings();
+  const tel = phoneHref(contacts.phone);
 
   return (
     <footer className="mt-auto bg-hit-blue/95 backdrop-blur-md border-t border-white/5 text-hit-cream/70">
@@ -28,9 +34,15 @@ export default function Footer() {
 
           <div className="space-y-2">
             <p className="font-heading font-semibold text-xs uppercase tracking-widest text-hit-gold mb-3">Контакти</p>
-            <p className="text-sm">Київ, вул. Митрополита Андрея Шептицького, 22-Б</p>
-            <a href="tel:+380445176068" className="block text-sm hover:text-hit-cream transition-colors">+38 (044) 517 60 68</a>
-            <a href="mailto:fc.hit.kyiv@ukr.net" className="block text-sm hover:text-hit-cream transition-colors">fc.hit.kyiv@ukr.net</a>
+            {contacts.address && <p className="text-sm">{contacts.address}</p>}
+            {contacts.phone && (
+              <a href={tel} className="block text-sm hover:text-hit-cream transition-colors">{contacts.phone}</a>
+            )}
+            {contacts.email && (
+              <a href={`mailto:${contacts.email}`} className="block text-sm hover:text-hit-cream transition-colors">
+                {contacts.email}
+              </a>
+            )}
             <SocialLinks social={social} className="pt-3 gap-4" />
           </div>
         </div>

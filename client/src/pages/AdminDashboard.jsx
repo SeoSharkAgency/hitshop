@@ -848,6 +848,7 @@ export default function AdminDashboard() {
       {tab === 'payment' && canPayment && (
         <div className="space-y-6">
           <PaymentSettingsPanel />
+          {canUsers && <ContactSettingsPanel />}
           {canUsers && <SocialSettingsPanel />}
         </div>
       )}
@@ -1037,6 +1038,96 @@ function PaymentSettingsPanel() {
               required
               className={inputClass}
               placeholder="40713730"
+            />
+          </div>
+          <button type="submit" disabled={saving} className="btn-primary text-xs disabled:opacity-50 mt-2">
+            {saving ? 'Збереження...' : 'Зберегти'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function ContactSettingsPanel() {
+  const [form, setForm] = useState({ address: '', phone: '', email: '' });
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  const inputClass = "w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 text-gray-900 dark:text-white text-sm placeholder-gray-400 dark:placeholder-white/30 focus:border-hit-blue dark:focus:border-hit-yellow/50 focus:outline-none transition-all";
+
+  useEffect(() => {
+    api.get('/settings/contacts')
+      .then((res) => setForm({
+        address: res.data.address || '',
+        phone: res.data.phone || '',
+        email: res.data.email || '',
+      }))
+      .catch(() => toast.error('Не вдалося завантажити контакти'))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const res = await api.put('/settings/contacts', form);
+      setForm({
+        address: res.data.address || '',
+        phone: res.data.phone || '',
+        email: res.data.email || '',
+      });
+      toast.success('Контакти збережено');
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Помилка збереження');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
+    return <p className="text-gray-400 dark:text-white/40 text-sm">Завантаження...</p>;
+  }
+
+  return (
+    <div className="max-w-lg">
+      <div className="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-2xl p-5">
+        <h2 className="font-heading font-semibold text-gray-900 dark:text-white text-sm mb-1">Контакти</h2>
+        <p className="text-gray-400 dark:text-white/40 text-xs mb-5">
+          Адреса, телефон і email у футері сайту
+        </p>
+        <form onSubmit={handleSave} className="space-y-3">
+          <div>
+            <label className="block text-xs text-gray-500 dark:text-white/40 mb-1">Адреса</label>
+            <input
+              type="text"
+              value={form.address}
+              onChange={(e) => setForm({ ...form, address: e.target.value })}
+              className={inputClass}
+              placeholder="Київ, вул. ..."
+              required
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-gray-500 dark:text-white/40 mb-1">Телефон</label>
+            <input
+              type="tel"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              className={inputClass}
+              placeholder="+38 (044) 517 60 68"
+              required
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-gray-500 dark:text-white/40 mb-1">Email</label>
+            <input
+              type="email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              className={inputClass}
+              placeholder="fc.hit.kyiv@ukr.net"
+              required
             />
           </div>
           <button type="submit" disabled={saving} className="btn-primary text-xs disabled:opacity-50 mt-2">
