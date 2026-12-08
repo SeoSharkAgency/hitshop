@@ -104,7 +104,7 @@ function notifyStatusChange(order, field, newValue, changedBy) {
 function startDailyReport() {
   if (!BOT_TOKEN || !CHAT_ID) return;
 
-  cron.schedule('0 6 * * *', async () => {
+  cron.schedule('0 11 * * *', async () => {
     try {
       const now = new Date();
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -133,7 +133,7 @@ function startDailyReport() {
         },
       });
 
-      const text = `📊 <b>Ранковий звіт</b>\n` +
+      const text = `📊 <b>Щоденний звіт</b>\n` +
         `${now.toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' })}\n\n` +
         `🆕 Нових замовлень сьогодні: <b>${newOrders}</b>\n` +
         `📦 Очікують відправки: <b>${awaitingShipment}</b>\n` +
@@ -144,13 +144,13 @@ function startDailyReport() {
     } catch (err) {
       console.error('Daily report error:', err.message);
     }
-  });
+  }, { timezone: 'Europe/Kyiv' });
 
   cron.schedule('*/30 * * * *', async () => {
     await checkDeliveryStatuses();
   });
 
-  console.log('Telegram daily report scheduled (9:00 AM Kyiv)');
+  console.log('Telegram daily report scheduled (11:00 Kyiv)');
   console.log('NP delivery status check scheduled (every 30 min)');
 }
 
