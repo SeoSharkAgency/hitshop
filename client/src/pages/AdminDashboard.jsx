@@ -2026,11 +2026,11 @@ function ProductForm({ product, categories, onClose, onSaved, limited = false })
     }
 
     if (limited) {
+      formData.append('price', form.price);
+      formData.append('memberPrice', form.memberPrice === '' ? '' : form.memberPrice);
       if (isCreate) {
-        formData.append('price', form.price);
         formData.append('categoryId', form.categoryId);
         formData.append('description', '');
-        formData.append('memberPrice', '');
         formData.append('featured', false);
       }
     } else {
@@ -2072,17 +2072,20 @@ function ProductForm({ product, categories, onClose, onSaved, limited = false })
   return (
     <div className="bg-gray-50 dark:bg-white/5 border border-hit-yellow/30 rounded-2xl p-5 mb-5">
       <p className="font-heading font-semibold text-gray-900 dark:text-white text-sm mb-4">
-        {product ? (limited ? 'редагувати назву / наявність' : 'редагувати') : 'новий товар'}
+        {product ? (limited ? 'редагувати назву / ціну / наявність' : 'редагувати') : 'новий товар'}
       </p>
       <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="md:col-span-2"><input type="text" placeholder="назва" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required className={inputClass} /></div>
-        {showCreateBasics && (
+        {limited && (
           <>
             <input type="number" placeholder="ціна для гостя" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required className={inputClass} />
-            <select value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} required className={inputClass}>
-              <option value="">категорія</option>
-              {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            <input type="number" placeholder="ціна для зареєстрованих" value={form.memberPrice} onChange={(e) => setForm({ ...form, memberPrice: e.target.value })} className={inputClass} />
+            {showCreateBasics && (
+              <select value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} required className={inputClass}>
+                <option value="">категорія</option>
+                {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            )}
           </>
         )}
         {!limited && (

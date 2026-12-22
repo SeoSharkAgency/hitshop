@@ -126,12 +126,14 @@ exports.update = async (req, res) => {
       updateData.stock = parseInt(stock);
     }
 
+    // Бухгалтер може змінювати ціни (гість / учасник) навіть у limited-режимі
+    if (price !== undefined && price !== '') updateData.price = price;
+    if (memberPrice !== undefined) {
+      updateData.memberPrice = memberPrice === '' || memberPrice == null ? null : parseFloat(memberPrice);
+    }
+
     if (!isLimited) {
       if (description !== undefined) updateData.description = description;
-      if (price) updateData.price = price;
-      if (memberPrice !== undefined) {
-        updateData.memberPrice = memberPrice === '' || memberPrice == null ? null : parseFloat(memberPrice);
-      }
       if (categoryId) updateData.categoryId = categoryId;
       if (characteristics !== undefined) {
         updateData.characteristics = characteristics && characteristics.trim() ? JSON.parse(characteristics) : null;
